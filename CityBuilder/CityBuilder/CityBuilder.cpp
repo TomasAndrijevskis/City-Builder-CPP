@@ -48,6 +48,8 @@ bool Inventory::IsRescourceValid(int id)
     return false;
 }
 
+
+
 void Inventory::AddItem(int id, int quantity)
 {
     if (id < 0 || quantity < 0) return;
@@ -62,4 +64,20 @@ void Inventory::AddItem(int id, int quantity)
         }
     }
     Items.emplace(id, quantity);
+}
+
+
+int Inventory::FindResource(int id)
+{
+    if (id < 0) return;
+    if (!IsRescourceValid(id)) return;
+    
+    for (const auto& item : Items)
+    {
+        if (item.first == id)
+        {
+            return item.second;
+        }
+    }
+    return -1;
 }
