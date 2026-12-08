@@ -22,6 +22,8 @@ public:
 
     void HandleRecipe(std::map<int, int> RequiredItems);
 
+    void HandleRecipe(const std::vector<std::pair<int, int>> RequiredItems);
+
     void PrintInventory();
 
     int FindResource(int id);
@@ -84,9 +86,9 @@ int main()
     std::cout << std::endl;
 
     std::cout << "k" << std::endl;
-    std::map<int, int> k;
-    k.emplace(1, 3);
-    k.emplace(1, 4);
+    std::vector<std::pair<int, int>> k;
+    k.push_back({ 1,3 });
+    k.push_back({ 1,4 });
 
     i.HandleRecipe(k);
     i.PrintInventory();
@@ -133,7 +135,6 @@ int Inventory::RemoveItem(int id, int quantity)
 {
     if (id < 0 || quantity < 0) return 0;
     if (!IsRescourceValid(id)) return 0;
-
     for (auto& item : Items)
     {
         if (item.first == id)
@@ -157,11 +158,6 @@ void Inventory::HandleRecipe(std::map<int, int> RequiredItems)
         if (!IsRescourceValid(item.first)) return;
     }
 
-    for (auto& item : RequiredItems)
-    {
-        if (!IsRescourceValid(item.first)) return;
-    }
-
     bool HasAllItems = true;
     for (auto& item : RequiredItems)
     {
@@ -176,6 +172,50 @@ void Inventory::HandleRecipe(std::map<int, int> RequiredItems)
     {
         RemoveItem(item.first, item.second);
     }
+}
+
+void Inventory::HandleRecipe(const std::vector<std::pair<int, int>> RequiredItems)
+{
+    for (auto& item : RequiredItems)
+    {
+        if (item.first < 0) return;
+        if (!IsRescourceValid(item.first)) return;
+    }
+    int id = 0;
+    for (auto& item : RequiredItems)
+    {
+        std::cout << GetItemName(item.first) << " " << item.second << std::endl;
+    }
+    
+    std::map<int, int> tempMap;
+
+    for (auto& item : RequiredItems)
+    {
+        auto foundItem = tempMap.find(item.first);
+
+        if (foundItem == tempMap.end())
+        {
+            tempMap.insert({ item.first, item.second });
+        }
+        else
+        {
+            foundItem->second += item.second;
+        }
+    }
+    bool HasAllItems = true;
+    for (auto& item : tempMap)
+    {
+        int quantity = FindResource(item.first);
+        if (quantity <= 0) return;
+        if (quantity <= item.second) HasAllItems = false;
+    }
+    if (!HasAllItems) return;
+    std::cout << "Enough items for recipe" << std::endl;
+    for (auto& item : tempMap)
+    {
+        RemoveItem(item.first, item.second);
+    }
+
 }
 
 void Inventory::PrintInventory()
