@@ -1,20 +1,65 @@
-// CityBuilder.cpp : This file contains the 'main' function. Program execution begins and ends there.
-//
+
 
 #include <iostream>
+#include <string>
+#include <vector>
+#include <map>
 
+struct Item 
+{
+    int ID = 0;
+    std::string Name = "";
+};
+
+class Inventory 
+{
+public:
+
+    void AddItem(int id, int quantity);
+
+    void RemoveItem(int id, int quantity);
+
+    int FindResource(int id);
+
+    bool IsRescourceValid(int id);
+
+    std::string GetItemName(int id);
+
+private:
+
+    std::map<int, int> Items;
+
+};
+
+
+std::vector<Item> PossibleItems = { {1, "Logs"}, {2, "Planks"},{3, "Stone"}};
 int main()
 {
     std::cout << "Hello World!\n";
 }
 
-// Run program: Ctrl + F5 or Debug > Start Without Debugging menu
-// Debug program: F5 or Debug > Start Debugging menu
 
-// Tips for Getting Started: 
-//   1. Use the Solution Explorer window to add/manage files
-//   2. Use the Team Explorer window to connect to source control
-//   3. Use the Output window to see build output and other messages
-//   4. Use the Error List window to view errors
-//   5. Go to Project > Add New Item to create new code files, or Project > Add Existing Item to add existing code files to the project
-//   6. In the future, to open this project again, go to File > Open > Project and select the .sln file
+bool Inventory::IsRescourceValid(int id)
+{
+    for (Item& item : PossibleItems)
+    {
+        if (item.ID == id) return true;
+    }
+    return false;
+}
+
+void Inventory::AddItem(int id, int quantity)
+{
+    if (id < 0 || quantity < 0) return;
+    if (!IsRescourceValid(id)) return;
+
+    for (auto& item : Items)
+    {
+        if (item.first == id)
+        {
+            item.second += quantity;
+            return;
+        }
+    }
+    Items.emplace(id, quantity);
+}
